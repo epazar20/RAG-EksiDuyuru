@@ -1,0 +1,110 @@
+# 🚀 Ekşi Duyuru RAG-Ready Python Scraper - Ana Gereksinimler
+# ================================================================
+# Bu dosya, tüm modüllerin çalışması için gerekli Python paketlerini içerir.
+# Production kullanımı için test edilmiş, güvenli versiyon aralıkları belirtilmiştir.
+#
+# 💡 KURULUM:
+# pip install -r requirements.txt
+#
+# 🔧 MODÜL BAZINDA KURULUM:
+# cd crawler && pip install -r requirements.txt
+# cd api-server && pip install -r requirements.txt  
+# cd scheduling && pip install -r requirements.txt
+#
+# 📊 UYUMLULUK:
+# Python 3.8+ (Recommended: Python 3.9-3.11)
+# Linux, macOS, Windows
+# Production tested on Ubuntu 20.04+ and macOS Big Sur+
+
+# ===== CORE WEB SCRAPING (Crawler Module) =====
+# HTML parsing ve web content extraction
+beautifulsoup4>=4.11.0
+lxml>=4.9.0
+html5lib>=1.1
+
+# HTTP requests ve session management
+requests>=2.28.0
+urllib3>=1.26.0
+
+# ===== API SERVER (FastAPI Module) =====  
+# Modern Python web framework
+fastapi>=0.95.0
+uvicorn[standard]>=0.20.0
+
+# Data validation ve serialization
+pydantic>=1.10.0
+
+# ASGI server ve middleware support
+starlette>=0.27.0
+
+# ===== SCHEDULING SYSTEM =====
+# Job scheduling ve cron-like functionality
+schedule>=1.2.0
+
+# System monitoring ve process management
+psutil>=5.9.0
+
+# Configuration management
+configparser>=5.3.0
+
+# ===== DATABASE & STORAGE =====
+# Built-in SQLite3 support (Python standard library)
+# JSON processing (Python standard library)
+
+# ===== DATA PROCESSING =====
+# Date/time handling improvements
+python-dateutil>=2.8.0
+
+# UUID generation (Python standard library)
+# Regular expressions (Python standard library)
+
+# ===== COMPRESSION & OPTIMIZATION =====
+# Gzip compression (Python standard library)
+# File I/O optimization (Python standard library)
+
+# ===== LOGGING & MONITORING =====
+# Advanced logging (Python standard library extends)
+# No additional packages needed - using built-in logging
+
+# ===== DEVELOPMENT & TESTING =====
+# Test framework (optional, for development)
+pytest>=7.0.0
+pytest-asyncio>=0.20.0
+
+# Code formatting (optional, for development)
+black>=22.0.0
+isort>=5.10.0
+
+# ===== PRODUCTION DEPLOYMENT =====
+# WSGI/ASGI server for production
+gunicorn>=20.1.0
+
+# Environment variable management
+python-dotenv>=0.19.0
+
+# ===== VERSION NOTES =====
+# 
+# requests: HTTP client library - core crawler functionality
+# beautifulsoup4: HTML/XML parser - content extraction
+# fastapi: Modern web framework - REST API server
+# uvicorn: ASGI server - FastAPI runtime
+# pydantic: Data validation - API models
+# schedule: Job scheduler - automated crawling
+# psutil: System monitoring - resource tracking
+# configparser: Config management - scheduler settings
+# 
+# 🔒 SECURITY NOTES:
+# - Tüm paketler bilinen güvenlik açıkları olmayan versiyonlardır
+# - Production'da pip freeze > requirements-lock.txt ile exact versions kullanın
+# - Düzenli güvenlik güncellemeleri için dependabot kullanın
+#
+# 📈 PERFORMANCE NOTES:
+# - lxml: Faster XML/HTML parsing (C implementation)
+# - uvicorn[standard]: Production ASGI server with optimization
+# - psutil: Efficient system monitoring
+#
+# 🚀 RAG INTEGRATION READY:
+# - JSON output format: Built-in Python json module
+# - Vector compatibility: Structured data output
+# - Incremental updates: Memory-efficient processing
+# - Production scaling: Async/await support

@@ -1,0 +1,160 @@
+version: "3.8"
+
+# 🚀 RAG-EksiDuyuru: Complete AI-Powered Knowledge Base System
+# ================================================================
+# Services: Python Scraper + Spring Boot RAG API + Vector DB + LLM
+# Network: All services communicate via shared Docker network
+# Volumes: Persistent storage for models, vectors, and scraped data
+
+services:
+  # 🗃️ QDRANT VECTOR DATABASE
+  # High-performance vector storage for RAG embeddings
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: rag-qdrant
+    ports: 
+      - "6333:6333"    # REST API
+      - "6334:6334"    # gRPC API
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__HTTP_PORT=6333
+      - QDRANT__SERVICE__GRPC_PORT=6334
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - rag-network
+
+  # 🧠 OLLAMA LLM SERVICE  
+  # Local Large Language Model server
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rag-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+      - OLLAMA_HOST=0.0.0.0
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - rag-network
+
+  # 🐍 PYTHON SCRAPER & API SERVER
+  # Web crawler + FastAPI server for data collection
+  python-scraper:
+    build: 
+      context: ./python-scraper
+      dockerfile: Dockerfile
+    container_name: rag-python-scraper
+    ports:
+      - "8000:8000"    # FastAPI server
+    environment:
+      # API Server Configuration
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_KEY=admin123
+      
+      # RAG Integration
+      - RAG_API_URL=http://kb-api:8080/ingestJson
+      - DEFAULT_PAGES=5
+      - DEFAULT_DELAY=1.0
+      
+      # Database Paths (container internal)
+      - DB_PATH=/app/crawler/output/eksiduyuru.db
+      - MEMORY_FILE=/app/crawler/output/crawl_memory.json.gz
+      - OUTPUT_JSON=/app/crawler/output/eksiduyuru.json
+    volumes:
+      # Persistent storage for scraped data
+      - scraped_data:/app/crawler/output
+      - scheduler_logs:/app/scheduling/logs
+      - api_logs:/app/api-server/logs
+    depends_on:
+      kb-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - rag-network
+
+  # 🚀 SPRING BOOT RAG API
+  # Java-based RAG backend with vector search
+  kb-api:
+    build: 
+      context: ./spring-boot-backend
+      dockerfile: Dockerfile
+    container_name: rag-kb-api
+    ports:
+      - "8080:8080"
+    environment:
+      # External Service URLs (Docker network internal)
+      - QDRANT_URL=http://qdrant:6333
+      - OLLAMA_URL=http://ollama:11434
+      - SERVER_PORT=8080
+      
+      # Vector DB Configuration
+      - KB_COLLECTION=kb_chunks
+      - KB_TOP_K=6
+      - KB_CHUNK_SIZE_CHARS=2500
+      - KB_CHUNK_OVERLAP_CHARS=250
+      
+      # JVM Configuration
+      - JAVA_OPTS=-Xms512m -Xmx1g -XX:+UseG1GC
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    restart: unless-stopped
+    networks:
+      - rag-network
+
+# 💾 PERSISTENT VOLUMES
+volumes:
+  # Vector database storage
+  qdrant_storage:
+    driver: local
+    
+  # LLM models storage (~4GB for llama3:8b + nomic-embed-text)
+  ollama_models:
+    driver: local
+    
+  # Scraped data persistence
+  scraped_data:
+    driver: local
+    
+  # Application logs
+  scheduler_logs:
+    driver: local
+    
+  api_logs:
+    driver: local
+
+# 🌐 DOCKER NETWORK
+networks:
+  rag-network:
+    driver: bridge
+    name: rag-ecosystem

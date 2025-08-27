@@ -1,0 +1,254 @@
+{
+  "info": {
+    "name": "Ekşi Duyuru Crawler API",
+    "description": "Ekşi Duyuru sitesinden veri toplama işlemlerini uzaktan kontrol etmek için REST API collection'ı",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string",
+      "description": "API server'ın base URL'i"
+    },
+    {
+      "key": "api_key",
+      "value": "admin123",
+      "type": "string",
+      "description": "API authentication key"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "health"]
+        },
+        "description": "API server'ın sağlık durumunu kontrol eder. Authentication gerektirmez."
+      },
+      "response": []
+    },
+    {
+      "name": "System Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/status",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "status"]
+        },
+        "description": "Sistem durumu, memory kullanımı, veritabanı durumu ve aktif işleri getirir."
+      },
+      "response": []
+    },
+    {
+      "name": "Start Crawl",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pages\": 5,\n  \"delay\": 1.0,\n  \"use_compression\": true,\n  \"use_database\": true,\n  \"memory_file\": \"../crawler/output/crawl_memory.json\",\n  \"db_path\": \"../crawler/output/eksiduyuru.db\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/crawl",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "crawl"]
+        },
+        "description": "Yeni bir crawl işlemi başlatır. Background'da çalışır ve job ID döner."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Crawl Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/crawl/{{job_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "crawl", "{{job_id}}"]
+        },
+        "description": "Belirli bir crawl işleminin durumunu getirir. Job ID gerekli."
+      },
+      "response": []
+    },
+    {
+      "name": "List Crawl Jobs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/crawl",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "crawl"]
+        },
+        "description": "Tüm crawl işlerini listeler."
+      },
+      "response": []
+    },
+    {
+      "name": "Cancel Crawl Job",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/crawl/{{job_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "crawl", "{{job_id}}"]
+        },
+        "description": "Belirli bir crawl işlemini iptal eder. Job ID gerekli."
+      },
+      "response": []
+    },
+    {
+      "name": "Export Data",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"output_file\": \"export_data.json\",\n  \"use_compression\": false,\n  \"format\": \"json\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/export",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "export"]
+        },
+        "description": "Crawl edilen verileri dışa aktarır. JSON veya CSV formatında."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Crawler Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/stats",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "stats"]
+        },
+        "description": "Crawler'ın detaylı istatistiklerini getirir."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Logs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/logs?lines=50",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "logs"],
+          "query": [
+            {
+              "key": "lines",
+              "value": "50",
+              "description": "Getirilecek log satır sayısı"
+            }
+          ]
+        },
+        "description": "API server log dosyasından son N satırı getirir."
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Pre-request script - Her request öncesi çalışır",
+          "console.log('Request başlatılıyor:', pm.request.name);",
+          "",
+          "// API key kontrolü",
+          "if (!pm.environment.get('api_key')) {",
+          "    pm.environment.set('api_key', 'admin123');",
+          "}",
+          "",
+          "// Base URL kontrolü",
+          "if (!pm.environment.get('base_url')) {",
+          "    pm.environment.set('base_url', 'http://localhost:8000');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Test script - Her response sonrası çalışır",
+          "pm.test('Status code is 200', function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "",
+          "pm.test('Response time is less than 5000ms', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});",
+          "",
+          "pm.test('Response has required fields', function () {",
+          "    const jsonData = pm.response.json();",
+          "    ",
+          "    // Genel response kontrolü",
+          "    if (pm.response.code === 200) {",
+          "        pm.expect(jsonData).to.be.an('object');",
+          "    }",
+          "});",
+          "",
+          "// Crawl job ID'sini sakla (Start Crawl endpoint'i için)",
+          "if (pm.request.name === 'Start Crawl' && pm.response.code === 200) {",
+          "    const response = pm.response.json();",
+          "    if (response.job_id) {",
+          "        pm.environment.set('job_id', response.job_id);",
+          "        console.log('Job ID saklandı:', response.job_id);",
+          "    }",
+          "}",
+          "",
+          "// Log response bilgileri",
+          "console.log('Response:', pm.response.code, pm.response.status, pm.response.responseTime + 'ms');"
+        ]
+      }
+    }
+  ]
+}

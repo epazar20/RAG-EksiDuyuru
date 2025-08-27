@@ -1,0 +1,87 @@
+# 🐍 Python Scraper .dockerignore
+# ================================
+# Python-specific Docker ignore rules
+
+# =====================================
+# 🐍 PYTHON CACHE & BUILD
+# =====================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+
+# =====================================
+# 📦 VIRTUAL ENVIRONMENTS
+# =====================================
+.env
+.venv
+env/
+venv/
+ENV/
+
+# =====================================
+# 🧪 TESTING & COVERAGE
+# =====================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# =====================================
+# 📊 OUTPUT DATA (large files)
+# =====================================
+# Exclude scraped data to keep image small
+crawler/output/*.db
+crawler/output/*.json
+crawler/output/*.gz
+crawler/output/*.csv
+crawler/output/*.xlsx
+
+# API exports
+api-server/export_data.json
+api-server/*.db
+
+# =====================================
+# 📝 LOGS
+# =====================================
+*.log
+logs/
+scheduling/logs/
+api-server/logs/
+
+# Process ID files
+*.pid
+
+# =====================================
+# 🔧 DEVELOPMENT FILES
+# =====================================
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Documentation
+README.md
+*.md
+
+# Git
+.git/
+.gitignore
+
+# =====================================
+# 📋 BACKUP & TEMP
+# =====================================
+*_backup.*
+backup_*
+tmp/
+temp/
+
+# =====================================
+# 🧪 TEST SPECIFIC
+# =====================================
+crawler/test/
+test_*.py
+*_test.py

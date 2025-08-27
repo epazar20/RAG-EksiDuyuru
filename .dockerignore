@@ -1,0 +1,66 @@
+# 🐳 RAG-EksiDuyuru Root .dockerignore
+# ========================================
+# Root level Docker ignore for multi-service builds
+# Excludes unnecessary files from Docker build context
+
+# =====================================
+# 🚫 VERSION CONTROL
+# =====================================
+.git
+.gitignore
+.gitattributes
+.gitmodules
+
+# =====================================
+# 📋 DOCUMENTATION & README
+# =====================================
+*.md
+docs/
+documentation/
+
+# =====================================
+# 🐳 DOCKER FILES (avoid recursion)
+# =====================================
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+
+# =====================================
+# 🔧 IDE & EDITOR
+# =====================================
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# =====================================
+# 🖥️ OS FILES
+# =====================================
+.DS_Store
+Thumbs.db
+*.tmp
+
+# =====================================
+# 📊 LOGS & TEMP
+# =====================================
+*.log
+logs/
+tmp/
+temp/
+
+# =====================================
+# 🎯 PROJECT SPECIFIC
+# =====================================
+# Large output files that shouldn't be in container
+*/output/*.db
+*/output/*.json.gz
+*/output/*.csv
+
+# CI/CD files
+.github/
+.gitlab-ci.yml
+
+# License and contributing
+LICENSE
+CONTRIBUTING.md
+CHANGELOG.md

@@ -1,0 +1,73 @@
+# ☕ Spring Boot .dockerignore
+# ============================
+# Java/Maven-specific Docker ignore rules
+
+# =====================================
+# 🏗️ MAVEN BUILD (keep only target/classes)
+# =====================================
+# Exclude most of target except final JAR
+target/
+!target/*.jar
+
+# Maven wrapper (included in Dockerfile)
+.mvn/
+mvnw
+mvnw.cmd
+
+# =====================================
+# 🔧 IDE FILES
+# =====================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.settings/
+.project
+.classpath
+.factorypath
+
+# =====================================
+# 📝 DOCUMENTATION
+# =====================================
+README.md
+*.md
+
+# =====================================
+# 🚫 VERSION CONTROL
+# =====================================
+.git/
+.gitignore
+
+# =====================================
+# 🖥️ OS FILES
+# =====================================
+.DS_Store
+Thumbs.db
+
+# =====================================
+# 📊 LOGS & TEMP
+# =====================================
+*.log
+logs/
+temp/
+
+# =====================================
+# 📋 CONFIGURATION (sensitive)
+# =====================================
+# Keep default application.yaml but exclude local configs
+application-local.yml
+application-dev.yml
+application-prod.yml
+
+# =====================================
+# 🧪 TESTING
+# =====================================
+src/test/
+**/test/
+
+# =====================================
+# 🔐 SECURITY
+# =====================================
+*.key
+*.pem
+secrets/

@@ -1,0 +1,10 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+kb:
+  ollamaUrl: ${OLLAMA_URL:http://localhost:11434}
+  qdrantUrl: ${QDRANT_URL:http://localhost:6333}
+  collection: kb_chunks
+  topK: 6
+  chunkSizeChars: 2500
+  chunkOverlapChars: 250
