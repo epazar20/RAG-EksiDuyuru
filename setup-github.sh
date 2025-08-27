@@ -94,7 +94,7 @@ echo "   - Make it Public ✅"
 echo "   - Do NOT initialize with README (we already have one)"
 echo ""
 echo "2️⃣  Add GitHub remote (replace YOUR_USERNAME):"
-echo -e "   ${YELLOW}git remote add origin https://github.com/YOUR_USERNAME/RAG-EksiDuyuru.git${NC}"
+echo -e "   ${YELLOW}git remote add origin https://github.com/epazar20/RAG-EksiDuyuru.git${NC}"
 echo ""
 echo "3️⃣  Push to GitHub:"
 echo -e "   ${YELLOW}git branch -M main${NC}"
@@ -130,7 +130,7 @@ echo "📋 Config files: $(find . -name '*.yml' -o -name '*.yaml' -o -name '*.pr
 echo ""
 
 print_status "GitHub repository setup completed successfully!"
-print_info "Ready to push to GitHub: https://github.com/YOUR_USERNAME/RAG-EksiDuyuru"
+print_info "Ready to push to GitHub: https://github.com/epazar20/RAG-EksiDuyuru"
 
 # Show final git status
 echo ""
