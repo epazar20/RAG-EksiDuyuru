@@ -12,6 +12,7 @@ Bu modül, Ekşi Duyuru Crawler'ı uzaktan kontrol etmek ve **RAG sistemlerine o
 - **🔄 Retry Mechanism**: Fault-tolerant RAG delivery
 - **📊 Real-time Metrics**: Crawl ve RAG gönderim başarı oranları
 - **🎯 Vector-Ready Output**: RAG sistemleri için optimize JSON format
+- **🌐 Hybrid AI Support**: Ollama + External AI providers integration
 
 ### 🌐 **Enterprise REST API**
 - **🔐 Bearer Token Auth**: Güvenli API erişimi

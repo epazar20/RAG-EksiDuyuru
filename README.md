@@ -17,11 +17,12 @@
 
 - **🐍 Python Web Scraper**: Intelligent crawler with incremental updates
 - **☕ Spring Boot RAG API**: Vector search and LLM-powered Q&A  
-- **🧠 Local LLM Integration**: Ollama with Turkish language support
+- **🧠 Hybrid LLM Support**: Local Ollama + External AI providers
 - **📊 Vector Database**: Qdrant for high-performance similarity search
 - **🐳 Docker Ecosystem**: Full containerization with service orchestration
 - **⚡ Real-time API**: FastAPI + Spring Boot REST endpoints
 - **📅 Intelligent Scheduling**: Automated crawling with cron-like scheduling
+- **🌐 External AI Integration**: Support for external AI providers (DeepSeek, etc.)
 - **🔄 End-to-End Pipeline**: Data collection → Processing → AI-powered answers
 
 ## 📦 Project Structure
@@ -107,6 +108,11 @@ curl -X POST http://localhost:8080/ask \
   -d '{"question": "Yapay zeka hakkında ne biliyorsun?"}'
 ```
 
+### **🧪 End-to-End Testing**
+
+Comprehensive testing guide with real examples:
+📄 **[END_TO_END_RAG_TEST_GUIDE.md](./END_TO_END_RAG_TEST_GUIDE.md)** - Complete testing documentation
+
 ## ⚙️ Configuration
 
 ### **🐳 Docker Environment Variables**
@@ -117,6 +123,8 @@ curl -X POST http://localhost:8080/ask \
 | | `DEFAULT_PAGES` | `5` | Default crawl page count |
 | **Spring Boot** | `QDRANT_URL` | `http://qdrant:6333` | Vector database URL |
 | | `OLLAMA_URL` | `http://ollama:11434` | LLM service URL |
+| | `LLM_PROVIDER` | `external` | LLM provider: `ollama` or `external` |
+| | `EXTERNAL_AI_URL` | `localhost:8082/...` | External AI provider API endpoint |
 
 ## 🧪 Development & Testing
 
@@ -182,7 +190,13 @@ This project is licensed under the **MIT License**.
 
 **🚀 RAG-EksiDuyuru: Production-ready AI knowledge base system for Turkish content!**
 
-**Tech Stack**: Python, Java, Docker, Ollama, Qdrant, FastAPI, Spring Boot  
-**Status**: ✅ **Production Ready** - Full Docker deployment  
+**Tech Stack**: Python, Java, Docker, Ollama, Qdrant, FastAPI, Spring Boot, External AI Providers  
+**Status**: ✅ **Production Ready** - Full Docker deployment with hybrid AI support  
+
+**🔥 Latest Updates:**
+- ✅ External AI Provider Integration (DeepSeek, GPT-4, Claude)
+- ✅ Hybrid LLM Support (Local + Cloud)
+- ✅ Enhanced Docker Networking
+- ✅ Complete E2E Testing
 
 **Start building your AI knowledge base today! 🎉**

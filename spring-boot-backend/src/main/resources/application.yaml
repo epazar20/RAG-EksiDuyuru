@@ -1,10 +1,118 @@
+# ===================================================================
+# RAG-EksiDuyuru Spring Boot Application Configuration
+# ===================================================================
+# 
+# Bu dosya, RAG (Retrieval-Augmented Generation) knowledge base 
+# uygulamasının temel konfigürasyonlarını içerir.
+#
+# ENVIRONMENT VARIABLES:
+# - SERVER_PORT: Web server port (varsayılan: 8080)
+# - OLLAMA_URL: Ollama AI platform URL (varsayılan: http://localhost:11434)
+# - QDRANT_URL: Qdrant vector database URL (varsayılan: http://localhost:6333)
+#
+# DOCKER DEPLOYMENT:
+# - Container'da service discovery için internal hostnames kullanılır
+# - ollama:11434, qdrant:6333 gibi Docker network isimleri
+#
+# ===================================================================
+
+# ===== WEB SERVER CONFIGURATION =====
 server:
+  # HTTP server port - Docker'da expose edilen port
+  # Environment variable ile override edilebilir (docker-compose için)
   port: ${SERVER_PORT:8080}
 
+# ===== RAG KNOWLEDGE BASE CONFIGURATION =====
 kb:
+  # ----- EXTERNAL SERVICES -----
+  
+  # Ollama AI Platform URL
+  # Local: http://localhost:11434 
+  # Docker: http://ollama:11434
+  # Bu platform embedding generation ve LLM chat için kullanılır
   ollamaUrl: ${OLLAMA_URL:http://localhost:11434}
+  
+  # Qdrant Vector Database URL  
+  # Local: http://localhost:6333
+  # Docker: http://qdrant:6333
+  # Vector storage ve similarity search için kullanılır
   qdrantUrl: ${QDRANT_URL:http://localhost:6333}
+  
+  # ----- VECTOR DATABASE SETTINGS -----
+  
+  # Qdrant collection adı - vector'ların saklandığı koleksiyon
+  # Production'da environment-specific isimler kullanılabilir
   collection: kb_chunks
+  
+  # ----- RAG RETRIEVAL PARAMETERS -----
+  
+  # Top-K: Similarity search'de döndürülecek maksimum benzer doküman sayısı
+  # Değer arttıkça: Daha kapsamlı context, ama daha fazla token ve cost
+  # Değer azaltılınca: Hızlı yanıt, ama sınırlı context
+  # Optimal aralık: 3-10 (domain'e göre tune edilmeli)
   topK: 6
+  
+  # ----- TEXT CHUNKING PARAMETERS -----
+  
+  # Chunk boyutu: Her text parçasının maksimum karakter sayısı
+  # Optimal değer: LLM context window ve embedding kalitesine göre
+  # Çok büyük: Context dilution, memory usage yüksek
+  # Çok küçük: Bağlam kaybı, fazla chunk sayısı
+  # nomic-embed-text için optimal: 1000-3000 karakter
   chunkSizeChars: 2500
+  
+  # Chunk overlap: Chunks arası örtüşme karakter sayısı
+  # Semantic continuity sağlamak için kritik
+  # %10 (%10-20 optimal aralık): 2500'ün %10'u = 250
+  # Bilgi kaybını önler, reference'ları korur
   chunkOverlapChars: 250
+  
+  # ----- LLM CHAT CONFIGURATION -----
+  
+  # LLM provider seçimi: "ollama" veya "external"
+  # ollama: Local Ollama instance kullan
+  # external: External AI provider API kullan
+  llmProvider: ${LLM_PROVIDER:ollama}
+  
+  # ----- OLLAMA LLM SETTINGS (llmProvider: ollama iken aktif) -----
+  ollama:
+    # Ollama chat model adı
+    # Popüler modeller: llama3:8b, llama3:70b, mistral, gemma:7b
+    chatModel: ${OLLAMA_CHAT_MODEL:llama3:8b}
+    
+    # Ollama embedding model configuration
+    # Embedding model adı ve boyutu
+    embeddingModel: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+    embeddingDimension: ${OLLAMA_EMBEDDING_DIMENSION:768}
+    
+    # Popüler embedding modelleri ve boyutları:
+    # - nomic-embed-text: 768 dimension (varsayılan)
+    # - all-minilm: 384 dimension  
+    # - mxbai-embed-large: 1024 dimension
+    # - snowflake-arctic-embed: 1024 dimension
+  
+  # ----- EXTERNAL AI PROVIDER SETTINGS (llmProvider: external iken aktif) -----
+  externalAI:
+    # External AI provider API URL
+    # Örnek: http://localhost:8082/ai-provider/api/ai/generate
+    apiUrl: ${EXTERNAL_AI_URL:http://localhost:8082/ai-provider/api/ai/generate}
+    
+    # Default model adı
+    # HuggingFace format: huggingface/provider/model-name
+    # Örnek: huggingface/deepseek/deepseek-v3-0324
+    model: ${EXTERNAL_AI_MODEL:huggingface/deepseek/deepseek-v3-0324}
+    
+    # Maximum token count for response
+    # Yüksek değer: Uzun cevaplar, daha fazla cost
+    # Düşük değer: Kısa cevaplar, daha az cost
+    maxTokens: ${EXTERNAL_AI_MAX_TOKENS:1000}
+    
+    # Temperature: Creativity vs consistency balance
+    # 0.0: Deterministic, consistent responses
+    # 1.0: Creative, varied responses
+    # RAG için optimal: 0.1-0.3 (factual responses)
+    temperature: ${EXTERNAL_AI_TEMPERATURE:0.2}
+    
+    # Request timeout (milliseconds)
+    # External API response time için
+    timeoutMs: ${EXTERNAL_AI_TIMEOUT:30000}

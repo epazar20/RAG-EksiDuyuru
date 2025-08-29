@@ -11,6 +11,7 @@ Bu proje, **eksiduyuru.com** sitesinden veri toplamak ve **RAG (Retrieval-Augmen
 - **📡 Auto-RAG Push**: Sadece yeni veriler otomatik RAG sistemine gönderilir
 - **🔄 Real-time Processing**: Anlık veri işleme ve iletim
 - **📊 Vector-Ready Format**: RAG sistemleri için optimize JSON çıktı
+- **🌐 External AI Support**: Ollama + External AI providers entegrasyonu
 
 ### 🕷️ **Advanced Web Scraping**
 - **🧠 Incremental Crawling**: Akıllı delta güncelleme sistemi

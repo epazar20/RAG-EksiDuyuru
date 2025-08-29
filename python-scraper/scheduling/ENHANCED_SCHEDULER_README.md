@@ -10,6 +10,7 @@ Enhanced Scheduler, Ekşi Duyuru crawler'ını **yeni `/api/v1/crawl-and-send` e
 - Tek işlemde hem crawl hem RAG gönderimi
 - Sadece **yeni veriler** RAG sistemine gönderilir
 - Retry ve error handling desteği
+- Hybrid AI support (Ollama + External providers)
 
 ### ✅ **Properties Tabanlı Konfigürasyon**
 - `scheduler_config.properties` ile tüm ayarlar

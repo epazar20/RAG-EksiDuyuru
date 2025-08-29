@@ -121,8 +121,8 @@ class CrawlRequest(BaseModel):
     delay: float = Field(default=1.0, ge=0.1, le=10.0, description="Sayfalar arası bekleme süresi (saniye)")
     use_compression: bool = Field(default=True, description="Memory dosyasını sıkıştır")
     use_database: bool = Field(default=True, description="SQLite veritabanı kullan")
-    memory_file: str = Field(default="../crawler/output/crawl_memory.json", description="Memory dosyası adı")
-    db_path: str = Field(default="../crawler/output/eksiduyuru.db", description="Veritabanı dosyası yolu")
+    memory_file: str = Field(default="/app/crawler/output/crawl_memory.json", description="Memory dosyası adı")
+    db_path: str = Field(default="/app/crawler/output/eksiduyuru.db", description="Veritabanı dosyası yolu")
     
     model_config = {
         "json_schema_extra": {
@@ -131,8 +131,8 @@ class CrawlRequest(BaseModel):
                 "delay": 1.5,
                 "use_compression": True,
                 "use_database": True,
-                "memory_file": "../crawler/output/crawl_memory.json",
-                "db_path": "../crawler/output/eksiduyuru.db"
+                "memory_file": "/app/crawler/output/crawl_memory.json",
+                "db_path": "/app/crawler/output/eksiduyuru.db"
             }
         }
     }
@@ -186,7 +186,7 @@ class SendToRAGRequest(BaseModel):
     export_file: str = Field(default="rag_export.json", description="Export dosyası adı")
     use_compression: bool = Field(default=False, description="Export dosyasını sıkıştır")
     data_source: str = Field(default="file", description="Veri kaynağı: memory, database, file")
-    source_file: Optional[str] = Field(default="../crawler/output/eksiduyuru.json", description="Kaynak dosya (data_source=file ise)")
+    source_file: Optional[str] = Field(default="/app/crawler/output/eksiduyuru.json", description="Kaynak dosya (data_source=file ise)")
     timeout: int = Field(default=120, description="HTTP timeout süresi (saniye)")
     retry_count: int = Field(default=3, description="Hata durumunda tekrar deneme sayısı")
     
@@ -198,7 +198,7 @@ class SendToRAGRequest(BaseModel):
                 "export_file": "rag_export.json",
                 "use_compression": False,
                 "data_source": "file",
-                "source_file": "../crawler/output/eksiduyuru.json",
+                "source_file": "/app/crawler/output/eksiduyuru.json",
                 "timeout": 120,
                 "retry_count": 3
             }
@@ -290,10 +290,10 @@ def get_crawler_instance() -> IncrementalCrawler:
     if crawler is None:
         # Varsayılan ayarlarla crawler oluştur
         crawler = IncrementalCrawler(
-            memory_file="../crawler/output/crawl_memory.json",
+            memory_file="/app/crawler/output/crawl_memory.json",
             use_compression=True,
             use_database=True,
-            db_path="../crawler/output/eksiduyuru.db"
+            db_path="/app/crawler/output/eksiduyuru.db"
         )
         logger.info("Yeni crawler instance'ı oluşturuldu")
     
@@ -322,7 +322,7 @@ async def crawl_job_background(job_id: str, crawl_params: CrawlRequest):
             use_compression=crawl_params.use_compression,
             use_database=crawl_params.use_database,
             db_path=crawl_params.db_path,
-            output_json=crawl_params.db_path.replace(".db", ".json") if crawl_params.db_path else "../crawler/output/eksiduyuru.json"
+            output_json=crawl_params.db_path.replace(".db", ".json") if crawl_params.db_path else "/app/crawler/output/eksiduyuru.json"
         )
         
         # İş durumunu güncelle
@@ -863,8 +863,8 @@ async def crawl_and_send_to_rag(
             delay=request.delay,
             use_compression=True,
             use_database=True,
-            memory_file="../crawler/output/crawl_memory.json",
-            db_path="../crawler/output/eksiduyuru.db"
+            memory_file="/app/crawler/output/crawl_memory.json",
+            db_path="/app/crawler/output/eksiduyuru.db"
         )
         
         # Doğrudan crawl işlemini yap (background task kullanmadan)
@@ -876,7 +876,7 @@ async def crawl_and_send_to_rag(
                 use_compression=crawl_params.use_compression,
                 use_database=crawl_params.use_database,
                 db_path=crawl_params.db_path,
-                output_json="../crawler/output/eksiduyuru.json"
+                output_json="/app/crawler/output/eksiduyuru.json"
             )
             
             crawl_success = True
@@ -893,7 +893,7 @@ async def crawl_and_send_to_rag(
             logger.info("Adım 2: RAG gönderimi başlatılıyor...")
             
             # JSON dosyasının varlığını kontrol et
-            json_file = "../crawler/output/eksiduyuru.json"
+            json_file = "/app/crawler/output/eksiduyuru.json"
             if os.path.exists(json_file):
                 try:
                     # JSON dosyasını oku
@@ -901,41 +901,66 @@ async def crawl_and_send_to_rag(
                         data_to_send = json.load(f)
                     
                     if data_to_send:
-                        # RAG API'ye gönder
-                        for attempt in range(request.retry_count):
-                            try:
-                                logger.info(f"RAG gönderim denemesi {attempt + 1}/{request.retry_count}")
-                                
-                                response = requests.post(
-                                    request.target_api,
-                                    json=data_to_send,
-                                    timeout=request.timeout,
-                                    headers={
-                                        'Content-Type': 'application/json',
-                                        'User-Agent': 'EksiDuyuru-Crawler-API/1.0'
-                                    }
-                                )
-                                
-                                rag_response_status = response.status_code
-                                
-                                if response.status_code in [200, 201, 202]:
-                                    rag_success = True
-                                    rag_records_sent = len(data_to_send)
-                                    logger.info(f"RAG gönderimi başarılı: {rag_records_sent} kayıt")
-                                    break
-                                else:
-                                    logger.warning(f"RAG API uyarı yanıtı: {response.status_code}")
-                                    
-                            except requests.exceptions.Timeout:
-                                logger.warning(f"RAG API timeout: deneme {attempt + 1}")
-                            except requests.exceptions.ConnectionError:
-                                logger.warning(f"RAG API bağlantı hatası: deneme {attempt + 1}")
-                            except requests.exceptions.RequestException as e:
-                                logger.warning(f"RAG API istek hatası: deneme {attempt + 1} - {e}")
+                        # Batch processing: 10'luk gruplara böl
+                        batch_size = 10
+                        total_records = len(data_to_send)
+                        total_sent = 0
+                        
+                        logger.info(f"Toplam {total_records} kayıt {batch_size}'luk batch'lerde gönderilecek")
+                        
+                        for batch_idx in range(0, total_records, batch_size):
+                            batch_data = data_to_send[batch_idx:batch_idx + batch_size]
+                            batch_num = (batch_idx // batch_size) + 1
+                            total_batches = (total_records + batch_size - 1) // batch_size
                             
-                            # Son deneme değilse bekle
-                            if attempt < request.retry_count - 1:
-                                time.sleep(2 ** attempt)
+                            logger.info(f"Batch {batch_num}/{total_batches} gönderiliyor ({len(batch_data)} kayıt)")
+                            
+                            # Her batch için retry logic
+                            batch_success = False
+                            for attempt in range(request.retry_count):
+                                try:
+                                    logger.info(f"Batch {batch_num} - Deneme {attempt + 1}/{request.retry_count}")
+                                    
+                                    response = requests.post(
+                                        request.target_api,
+                                        json=batch_data,
+                                        timeout=request.timeout,
+                                        headers={
+                                            'Content-Type': 'application/json',
+                                            'User-Agent': 'EksiDuyuru-Crawler-API/1.0'
+                                        }
+                                    )
+                                    
+                                    rag_response_status = response.status_code
+                                    
+                                    if response.status_code in [200, 201, 202]:
+                                        batch_success = True
+                                        total_sent += len(batch_data)
+                                        logger.info(f"Batch {batch_num} başarılı: {len(batch_data)} kayıt gönderildi")
+                                        break
+                                    else:
+                                        logger.warning(f"Batch {batch_num} RAG API uyarı yanıtı: {response.status_code}")
+                                        
+                                except requests.exceptions.Timeout:
+                                    logger.warning(f"Batch {batch_num} RAG API timeout: deneme {attempt + 1}")
+                                except requests.exceptions.ConnectionError:
+                                    logger.warning(f"Batch {batch_num} RAG API bağlantı hatası: deneme {attempt + 1}")
+                                except requests.exceptions.RequestException as e:
+                                    logger.warning(f"Batch {batch_num} RAG API istek hatası: deneme {attempt + 1} - {e}")
+                                
+                                # Son deneme değilse bekle
+                                if attempt < request.retry_count - 1:
+                                    time.sleep(1)  # Batch'ler arası kısa bekleme
+                            
+                            # Batch başarısız olursa sonraki batch'e devam et
+                            if not batch_success:
+                                logger.error(f"Batch {batch_num} başarısız oldu, sonraki batch'e devam ediliyor")
+                        
+                        # Final success evaluation
+                        if total_sent > 0:
+                            rag_success = True
+                            rag_records_sent = total_sent
+                            logger.info(f"RAG batch processing tamamlandı: {total_sent}/{total_records} kayıt başarılı")
                     else:
                         logger.warning("JSON dosyası boş, RAG gönderimi yapılmadı")
                         

@@ -7,7 +7,8 @@ Bu proje, Ekşi Duyuru scraper tarafından toplanan verileri **RAG (Retrieval-Au
 ## ✨ RAG System Features
 
 ### 🧠 **AI-Powered Q&A Engine**
-- **Ollama LLM Integration**: Local LLM model support (llama3:8b)
+- **Hybrid LLM Support**: Local Ollama + External AI providers
+- **External AI Integration**: DeepSeek, GPT-4, Claude support via configurable API
 - **Semantic Search**: Vector-based content retrieval
 - **Context-Aware Responses**: Source-referenced answers
 - **Turkish Language Support**: Optimized for Turkish content
@@ -50,6 +51,7 @@ spring-boot-backend/                          # 🚀 RAG Backend Service
 │   │
 │   └── 📡 client/                           # External Service Clients
 │       ├── OllamaClient.java                # Ollama LLM API client
+│       ├── ExternalAIClient.java            # 🆕 External AI provider client (DeepSeek, etc.)
 │       └── QdrantClient.java                # Qdrant Vector DB client
 │
 ├── 📂 src/main/resources/
@@ -168,6 +170,16 @@ kb:
   topK: 6
   chunkSizeChars: 2500
   chunkOverlapChars: 250
+  
+  # LLM Provider Configuration
+  llmProvider: ${LLM_PROVIDER:external}  # "ollama" or "external"
+  
+  externalAI:
+    apiUrl: ${EXTERNAL_AI_URL:http://localhost:8082/ai-provider/api/ai/generate}
+    model: ${EXTERNAL_AI_MODEL:huggingface/deepseek/deepseek-v3-0324}
+    maxTokens: ${EXTERNAL_AI_MAX_TOKENS:1000}
+    temperature: ${EXTERNAL_AI_TEMPERATURE:0.2}
+    timeoutMs: ${EXTERNAL_AI_TIMEOUT:30000}
 ```
 
 ### **Environment Variables**
@@ -431,6 +443,9 @@ User Q&A Interface
 ```
 
 ## 🧪 Testing & Development
+
+### **End-to-End RAG Testing**
+📄 **[../END_TO_END_RAG_TEST_GUIDE.md](../END_TO_END_RAG_TEST_GUIDE.md)** - Complete production testing guide
 
 ### **Unit Testing**
 ```bash

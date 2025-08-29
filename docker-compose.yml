@@ -21,11 +21,11 @@ services:
       - QDRANT__SERVICE__HTTP_PORT=6333
       - QDRANT__SERVICE__GRPC_PORT=6334
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
+      test: ["CMD", "curl", "-f", "http://localhost:6333/cluster"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 60s
     restart: unless-stopped
     networks:
       - rag-network
@@ -42,6 +42,9 @@ services:
     environment:
       - OLLAMA_KEEP_ALIVE=24h
       - OLLAMA_HOST=0.0.0.0
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:11434/api/version"]
       interval: 30s
@@ -82,8 +85,7 @@ services:
       - scheduler_logs:/app/scheduling/logs
       - api_logs:/app/api-server/logs
     depends_on:
-      kb-api:
-        condition: service_healthy
+      - kb-api
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
       interval: 30s
@@ -109,6 +111,14 @@ services:
       - OLLAMA_URL=http://ollama:11434
       - SERVER_PORT=8080
       
+      # LLM Provider Configuration  
+      - LLM_PROVIDER=external
+      - EXTERNAL_AI_URL=http://host.docker.internal:8082/ai-provider/api/ai/generate
+      
+      # Ollama Embedding Configuration
+      - OLLAMA_EMBEDDING_MODEL=nomic-embed-text
+      - OLLAMA_EMBEDDING_DIMENSION=768
+      
       # Vector DB Configuration
       - KB_COLLECTION=kb_chunks
       - KB_TOP_K=6
@@ -118,10 +128,8 @@ services:
       # JVM Configuration
       - JAVA_OPTS=-Xms512m -Xmx1g -XX:+UseG1GC
     depends_on:
-      qdrant:
-        condition: service_healthy
-      ollama:
-        condition: service_healthy
+      - qdrant
+      - ollama
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 30s
